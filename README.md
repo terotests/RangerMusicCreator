@@ -192,6 +192,14 @@ through the form.
   plus Grieg's In the Hall of the Mountain King (speeding up every round)
   and the opening of Bach's Toccata in D minor. Everything is synthesized:
   no samples to load.
+  - **DISCO** tab: the dance floor from 1975 to 1984 as original tunes:
+    DISCO FEVER (octave bass, scratching guitar, strings with runs, brass),
+    PHILLY STRINGS, SPACE DISCO (sequencer bass, robot choir, laser toms),
+    HI-NRG (cowbell, bouncing bass) and BOOGIE, each remixing its own two
+    tunes, plus **STAR PARTY**, a whole track written out for Trade
+    Frontier's dance demo. Adds disco strings with a quick bow, a picked
+    bass, clavinet, cowbell and tambourine.
+    `synthwave.html?style=fever&seed=1`, `synthwave.html?piece=starparty`.
 
 Links: `spaceage.html?style=orbit&seed=7`, `spaceage.html?piece=greensleeves`,
 `synthwave.html?style=dark&seed=3`, `synthwave.html?piece=mountain`.

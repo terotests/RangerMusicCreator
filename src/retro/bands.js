@@ -114,17 +114,17 @@ export const SPACE_RANGE = {
 // ---- Synthwave ------------------------------------------------------------------
 
 export const SYNTH_SECTION_OF = {
-  kick: 'drums', snare: 'drums', clap: 'drums', hat: 'drums', crash: 'drums', etom: 'drums', sweep: 'drums',
-  bass: 'bass',
-  arp: 'keys', ep: 'keys', bell: 'keys', brass: 'keys',
-  pad: 'pads', str: 'pads', vox: 'pads',
+  kick: 'drums', snare: 'drums', clap: 'drums', hat: 'drums', crash: 'drums', etom: 'drums', sweep: 'drums', tamb: 'drums', cow: 'drums',
+  bass: 'bass', ebass: 'bass',
+  arp: 'keys', ep: 'keys', bell: 'keys', brass: 'keys', gtr: 'keys', clav: 'keys',
+  pad: 'pads', str: 'pads', vox: 'pads', vln: 'pads',
   lead: 'lead',
 };
 export const SYNTH_SECTIONS = [
   ['drums', 'DRUM MACHINE'],
   ['bass', 'BASS'],
-  ['keys', 'ARP · KEYS · BRASS'],
-  ['pads', 'PADS & CHOIR'],
+  ['keys', 'ARP · KEYS · BRASS · GUITAR'],
+  ['pads', 'PADS · STRINGS · CHOIR'],
   ['lead', 'LEAD'],
 ];
 
@@ -134,6 +134,7 @@ export const SYNTH_BAND = {
   sets: {}, hits: {}, kit: {}, setGain: {}, ring: new Set(), ensemble: [],
   synth: {
     kick: V.kick, snare: popSnare, clap: V.clap, hat: metalHat, crash: V.crash, etom: V.etom, sweep: V.sweep,
+    tamb: V.tambourine, cow: V.cowbell, ebass: V.pickBass, gtr: V.guitar, clav: V.clavinet, vln: V.discoStrings,
     bass: V.synthBass, arp: V.arp, ep: V.ep, bell: V.bell, brass: V.brass, pad: V.pad, str: V.strings, vox: V.vox, lead: V.lead,
   },
   fx: {
@@ -143,9 +144,16 @@ export const SYNTH_BAND = {
     pad: V.chorus(0.003, 0.5),
     str: V.chorus(0.003, 0.5),
     ep: V.chorus(0.002, 0.4),
+    vln: V.chorus(0.003, 0.45),
   },
   release: {}, shortRelease: {},
   seats: {
+    tamb: { pan: -0.4, depth: 0.15, gain: 0.5 },
+    cow: { pan: 0.35, depth: 0.15, gain: 0.5 },
+    ebass: { pan: 0, depth: 0, gain: 0.72 },
+    gtr: { pan: -0.45, depth: 0.15, gain: 0.8 },
+    clav: { pan: 0.45, depth: 0.15, gain: 0.75 },
+    vln: { pan: -0.1, depth: 0.25, gain: 1.1 },
     kick: { pan: 0, depth: 0, gain: 0.72 },
     snare: { pan: 0.04, depth: 0.1, gain: 0.9 },
     clap: { pan: -0.06, depth: 0.1, gain: 0.8 },
@@ -167,4 +175,5 @@ export const SYNTH_BAND = {
 
 export const SYNTH_RANGE = {
   bass: [28, 55], arp: [55, 96], ep: [48, 84], bell: [64, 100], brass: [48, 84], pad: [45, 84], str: [52, 88], vox: [52, 79], lead: [45, 96], etom: [38, 62],
+  ebass: [28, 55], gtr: [52, 84], clav: [45, 76], vln: [55, 93],
 };

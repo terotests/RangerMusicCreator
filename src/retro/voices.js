@@ -222,6 +222,11 @@ export const ufo = voice((ctx, out, ev, t, dur) => {
 const p = (preset, extra) => voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, preset, extra), 2.5);
 export const synthBass = p('synthBass');
 export const pad = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, ev.a === 'soft' ? 'glassPad' : 'warmPad'), 3.5);
+// The disco string section: a quick bow, so eighth-note tunes and sixteenth runs speak.
+export const discoStrings = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, 'discoStrings'), 1.2);
+// An electric bass played with a pick, and a clavinet.
+export const pickBass = p('pickBass');
+export const clavinet = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, Math.min(dur, 0.25), ev.v, 'harpsi'), 0.6);
 export const strings = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, 'strings'), 3);
 export const brass = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, ev.a === 'stac' ? 'stab' : 'brass'), 1);
 export const ep = voice((ctx, out, ev, t, dur) => playNote(ctx, out, t, ev.m, dur, ev.v, 'epiano'), 2.5);
@@ -391,6 +396,24 @@ export const snare = voice((ctx, out, ev, t) => {
 export const clap = voice((ctx, out, ev, t) => snareDrum(ctx, out, t, ev.v, { kind: 'clap', tone: 1200, decay: 0.25, gain: 0.32 }), 0.5);
 export const hat = voice((ctx, out, ev, t) => hatDrum(ctx, out, t, ev.v, { color: 8500, gain: 0.2, decay: 0.045 }, ev.a === 'open'), 0.5);
 export const crash = voice((ctx, out, ev, t) => crashCym(ctx, out, t, ev.v), 2.6);
+// Cowbell: two square waves a fifth apart through a band-pass, with a click.
+export const cowbell = voice((ctx, out, ev, t) => {
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1100;
+  bp.Q.value = 2.2;
+  const g = ctx.createGain();
+  const lvl = 0.3 * ev.v;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(lvl, t + 0.001);
+  g.gain.setTargetAtTime(lvl * 0.3, t + 0.004, 0.012);
+  g.gain.setTargetAtTime(0, t + 0.03, 0.07);
+  for (const hz of [562, 845]) {
+    const o = osc(ctx, 'square', hz, t, t + 0.45);
+    o.connect(bp);
+  }
+  bp.connect(g).connect(out);
+}, 0.5);
 // Electronic toms: a sine that dives in pitch, with a noise skin.
 export const etom = voice((ctx, out, ev, t) => {
   const f = mtof(ev.m);

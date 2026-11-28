@@ -125,6 +125,7 @@ export const PRESETS = {
   glassPad: { osc: [{ type: 'triangle', gain: 0.6 }, { type: 'sine', oct: 1, detune: 5, gain: 0.35 }, { type: 'triangle', detune: -8, gain: 0.4 }], filter: { freq: 3200, q: 0.4 }, amp: { a: 1.8, d: 1.5, s: 0.8, r: 3 }, gain: 0.182, vibrato: { rate: 0.2, depth: 8 } },
   darkPad: { osc: [{ type: 'sawtooth', detune: -7, gain: 0.4 }, { type: 'square', detune: 7, gain: 0.25 }, { type: 'sawtooth', oct: -1, gain: 0.25 }], filter: { freq: 650, q: 1.5, env: 900, attack: 1.5, decay: 2.5 }, amp: { a: 1.4, d: 1, s: 0.9, r: 2.2 }, gain: 0.165, vibrato: { rate: 0.25, depth: 5 } },
   strings: { osc: [{ type: 'sawtooth', detune: -8, gain: 0.4 }, { type: 'sawtooth', detune: 8, gain: 0.4 }, { type: 'sawtooth', oct: -1, detune: 3, gain: 0.2 }], filter: { freq: 2200, q: 0.5 }, amp: { a: 0.5, d: 1, s: 0.85, r: 1 }, gain: 0.16, vibrato: { rate: 5, depth: 9, delay: 0.4 } },
+  discoStrings: { osc: [{ type: 'sawtooth', detune: -9, gain: 0.36 }, { type: 'sawtooth', detune: 9, gain: 0.36 }, { type: 'sawtooth', oct: 1, detune: 4, gain: 0.16 }, { type: 'sawtooth', oct: -1, detune: -3, gain: 0.14 }], filter: { freq: 2600, q: 0.6, env: 1400, attack: 0.05, decay: 0.5 }, amp: { a: 0.045, d: 0.6, s: 0.82, r: 0.22 }, gain: 0.3, vibrato: { rate: 5.6, depth: 10, delay: 0.25 } },
   pulsePad: { osc: [{ type: 'pulse25', gain: 0.5 }, { type: 'pulse25', detune: 10, gain: 0.4 }], filter: { freq: 2400, q: 0.3 }, amp: { a: 0.3, d: 0.5, s: 0.8, r: 0.4 }, gain: 0.1 },
 
   // chords

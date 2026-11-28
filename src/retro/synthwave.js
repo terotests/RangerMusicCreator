@@ -9,6 +9,7 @@
 import { RetroComposer } from './composer.js';
 import { SYNTH_RANGE, SYNTH_SECTION_OF } from './bands.js';
 import { tune } from './tunes.js';
+import { DISCO_STYLES, DISCO_PIECES } from './disco.js';
 
 const NAMES = [
   ['Neon', 'Midnight', 'Chrome', 'Laser', 'Electric', 'Turbo', 'Crystal', 'Violet', 'Digital', 'Sunset', 'Hyper', 'Night', 'Pastel', 'Infinite', 'Static', 'Cobalt'],
@@ -140,6 +141,8 @@ export const SYNTH_STYLES = {
     drums: 'drive', lift: [2, 2, 3],
     ending: ['brass', 'pad', 'bell'], endBass: 'bass',
   },
+  // The DISCO tab: the dance floor from 1975 to 1984, as original tunes (src/retro/disco.js).
+  ...DISCO_STYLES,
 };
 export const SYNTH_STYLE_IDS = Object.keys(SYNTH_STYLES);
 
@@ -171,6 +174,7 @@ export const SYNTH_PIECES = {
     },
     form: ['A', 'B', 'A', 'solo', 'B', 'A2', 'outro'],
   },
+  ...DISCO_PIECES,
 };
 export const SYNTH_PIECE_LIST = Object.values(SYNTH_PIECES);
 
