@@ -3,7 +3,8 @@
 // run by src/stagepage.js.
 // URLs: spaceage.html?style=orbit&seed=7, spaceage.html?piece=greensleeves,
 //       spaceage.html?piece=countdown (APOLLO tab), spaceage.html?style=apollo&seed=5,
-//       synthwave.html?style=dark&seed=3, synthwave.html?piece=mountain
+//       synthwave.html?style=dark&seed=3, synthwave.html?piece=mountain,
+//       synthwave.html?style=fever&seed=1 and ?piece=starparty (DISCO tab)
 
 import { runPage } from '../stagepage.js';
 import { SPACE_BAND, SPACE_SECTIONS, SPACE_SECTION_OF, SPACE_SOURCES, SYNTH_BAND, SYNTH_SECTIONS, SYNTH_SECTION_OF } from './bands.js';

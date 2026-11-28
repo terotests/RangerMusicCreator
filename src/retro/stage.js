@@ -302,6 +302,8 @@ const SYNTH_COLS = [
   ['ep', 'E.PIANO', [120, 255, 220]],
   ['bell', 'BELL', [200, 255, 255]],
   ['brass', 'BRASS', [255, 200, 90]],
+  ['gtr', 'GUITAR', [255, 150, 90]],
+  ['clav', 'CLAV', [255, 220, 160]],
   ['pad', 'PAD', [170, 120, 255]],
   ['str', 'STRINGS', [210, 160, 255]],
   ['vox', 'CHOIR', [255, 150, 255]],
@@ -398,7 +400,8 @@ export class SynthStage extends BaseStage {
     // A light column for each synth, standing on the grid.
     const n = SYNTH_COLS.length;
     SYNTH_COLS.forEach(([p, label, col], k) => {
-      const a = p === 'snare' ? Math.max(this.act.snare || 0, this.act.clap || 0) : p === 'hat' ? Math.max(this.act.hat || 0, this.act.crash || 0) : this.act[p] || 0;
+      const also = { snare: ['clap'], hat: ['crash', 'tamb', 'cow'], bass: ['ebass'], str: ['vln'] }[p] || [];
+      const a = Math.max(this.act[p] || 0, ...also.map((q) => this.act[q] || 0));
       const x = 70 + (k * (W - 140)) / (n - 1);
       const base = 425;
       const h = 14 + a * 130;

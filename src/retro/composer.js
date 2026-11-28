@@ -472,6 +472,28 @@ function brassPart(c, spec) {
   return out;
 }
 
+// A string run: sixteenths up the scale through the end of a bar, arriving a
+// step under a note of the next chord (the swoop into a new phrase).
+function runPart(c, spec) {
+  const every = spec.every ?? 4;
+  if (c.barIn % every !== every - 1) return [];
+  const ch = chordAt(c.chords, c.beats - 0.5);
+  const cs = scalePcs(c.key, ch);
+  // the chord's own scale, so the run goes by step (over a minor key's V: its major third)
+  const ps = cs.length >= 6 ? cs : [...new Set([...cs, ...chordTones(c.key, ch, c.S)])];
+  const n = spec.n ?? 8;
+  const unit = 0.25;
+  const start = c.beats - n * unit;
+  let m = nearest(spec.top ?? 84, chordTones(c.key, c.nextChord || ch, c.S));
+  const ms = [];
+  for (let k = 0; k < n; k++) {
+    m = scaleStep(m, -1, ps);
+    ms.unshift(m);
+  }
+  // (marked as a lead line: the notes are not moved off the tune)
+  return ms.map((x, k) => ({ i: spec.i, a: 'sus', b: start + k * unit, d: unit * 0.95, m: x, v: c.vel(0.42 + 0.03 * k), lead: true }));
+}
+
 function fxPart(c, spec) {
   if (c.barIn % (spec.every ?? 8) !== (spec.at ?? 0) || !c.rng.chance(spec.p ?? 0.7)) return [];
   const m = c.rng.int(spec.lo ?? 72, spec.hi ?? 88);
@@ -522,6 +544,17 @@ export const DRUMS = {
   darkB: { kick: grid('x.x...x.x.x.....', 0.9), snare: grid('....x.......x...', 0.85), hat: grid('..x...x...x...x.', 0.34) },
   dreamB: { kick: grid('x.....x...x.....', 0.75), snare: grid('....x.......x...', 0.65), hat: grid('x.xxx.xxx.xxx.xx', 0.26), clap: grid('....x.......x...', 0.3) },
   driveB: { kick: grid('x...x...x...x...', 0.85), snare: grid('....x.......x...', 0.8), hat: grid('..o...o...o...o.', 0.4) },
+  // Disco: four on the floor, the hat opening off the beat, claps and tambourine on the backbeat.
+  disco: { kick: grid('x...x...x...x...', 0.85), snare: grid('....x.......x...', 0.7), clap: grid('....x.......x...', 0.5), hat: grid('x.o.x.o.x.o.x.o.', 0.4), tamb: grid('..x...x...x...x.', 0.4) },
+  discoB: { kick: grid('x...x...x...x...', 0.85), snare: grid('....x.......x..x', 0.7), clap: grid('....x.......x...', 0.5), hat: grid('xxoxxxoxxxoxxxox', 0.36), tamb: grid('x.x.x.x.x.x.x.x.', 0.35) },
+  philly: { kick: grid('x...x...x...x...', 0.75), snare: grid('....x.......x...', 0.65), hat: grid('x.o.x.o.x.o.x.o.', 0.36), tamb: grid('....x.......x...', 0.5) },
+  phillyB: { kick: grid('x...x...x...x...', 0.75), snare: grid('....x..x....x...', 0.65), hat: grid('xxoxxxoxxxoxxxox', 0.32), tamb: grid('x.x.x.x.x.x.x.x.', 0.35) },
+  cosmic: { kick: grid('x...x...x...x...', 0.9), clap: grid('....x.......x...', 0.7), hat: grid('..o...o...o...o.', 0.42), cow: grid('x..x..x...x..x..', 0.3) },
+  cosmicB: { kick: grid('x...x...x...x...', 0.9), snare: grid('....x.......x...', 0.75), clap: grid('....x.......x...', 0.5), hat: grid('x.o.x.o.x.o.x.o.', 0.38) },
+  hinrg: { kick: grid('x...x...x...x...', 0.92), clap: grid('....x.......x...', 0.75), hat: grid('..o...o...o...o.', 0.42), cow: grid('x.x.x.x.x.x.x.x.', 0.3) },
+  hinrgB: { kick: grid('x...x...x...x...', 0.92), snare: grid('....x.......x...', 0.75), clap: grid('....x.......x...', 0.6), hat: grid('x.o.x.o.x.o.x.o.', 0.4), tamb: grid('..x...x...x...x.', 0.4) },
+  boogie: { kick: grid('x.....x.x.....x.', 0.85), snare: grid('....x.......x...', 0.7), clap: grid('....x.......x...', 0.65), hat: grid('x.x.x.o.x.x.x.o.', 0.36) },
+  boogieB: { kick: grid('x...x...x...x...', 0.85), clap: grid('....x.......x...', 0.7), hat: grid('x.o.x.o.x.o.x.o.', 0.36), cow: grid('x..x..x...x.x...', 0.3), tamb: grid('..x...x...x...x.', 0.35) },
 };
 
 function drumPart(c, name) {
@@ -535,7 +568,7 @@ function drumPart(c, name) {
       // Light parts drop out when it is quiet.
       const off = Math.abs(b - Math.round(b)) > 1e-6;
       const sixteenth = Math.abs(b * 2 - Math.round(b * 2)) > 1e-6;
-      if (e < 0.3 && (p === 'mrc' || p === 'hat' || p === 'bgh') && off) continue;
+      if (e < 0.3 && (p === 'mrc' || p === 'hat' || p === 'bgh' || p === 'tamb' || p === 'cow') && off) continue;
       // Hats: sixteenths only once the song builds, and accented like a
       // drummer's hand (beat, offbeat, then the soft in-between notes).
       let acc = 1;
@@ -989,7 +1022,7 @@ function remixTheme(rng, theme, S, key, lo, hi) {
   return best;
 }
 
-export const PART_FNS = { bass: bassPart, walk: walkPart, comp: compPart, pad: sectionPad, arp: arpPart, gliss: glissPart, sparkle: sparklePart, brass: brassPart, fx: fxPart };
+export const PART_FNS = { bass: bassPart, walk: walkPart, comp: compPart, pad: sectionPad, arp: arpPart, gliss: glissPart, sparkle: sparklePart, brass: brassPart, fx: fxPart, run: runPart };
 
 function songName(rng, names) {
   if (!names) return 'Untitled';

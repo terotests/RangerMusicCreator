@@ -154,6 +154,7 @@ test('a muted section stays quiet', () => {
 test('retro tunes: chord tones on long notes, chorus not above the verse', async () => {
   const { SynthComposer, SYNTH_STYLE_IDS } = await import('../src/retro/synthwave.js');
   const { pcs, chordAt } = await import('../src/jazz/theory.js');
+  const { chordTones } = await import('../src/retro/composer.js');
   const pc = (m) => ((m % 12) + 12) % 12;
   for (const style of SYNTH_STYLE_IDS) for (let seed = 1; seed <= 10; seed++) {
     const s = new SynthComposer({ style, seed }).song;
@@ -162,7 +163,8 @@ test('retro tunes: chord tones on long notes, chorus not above the verse', async
     for (const k of s.theme ? ['B'] : ['A', 'B']) s.sec[k].melody.forEach((bar, i) => {
       for (const n of bar) if (n.d >= 1) {
         const ch = chordAt(s.sec[k].chords[i], n.b);
-        const t = [...pcs(s.key, ch).slice(0, 3), ...(s.S.add9 ? [(s.key + ch.r + 2) % 12] : [])];
+        // (the DISCO tab's seventh-chord styles may hold a seventh too)
+        const t = s.S.harmony === 'triad' ? [...pcs(s.key, ch).slice(0, 3), ...(s.S.add9 ? [(s.key + ch.r + 2) % 12] : [])] : chordTones(s.key, ch, s.S);
         assert.ok(t.includes(pc(n.m)), `${style}/${seed} ${k}${i}: long note ${n.m} not in chord`);
       }
     });
@@ -229,4 +231,39 @@ test('RADIO 1969: each style remixes only its own tunes, blues in 12 bars', asyn
       bars.forEach((b, i) => assert.ok(Math.max(0, ...b.map((x) => x.b + x.d)) <= 4 + 1e-6, `${t.id} bar ${i + 1} too long`));
     }
   }
+});
+
+test('DISCO: each style remixes only its own tunes, strings run into the phrases, Star Party is written out', async () => {
+  const { DISCO_STYLES, DISCO_PIECES } = await import('../src/retro/disco.js');
+  const lic = readFileSync(new URL('../LICENSES.md', import.meta.url), 'utf8');
+  for (const [id, S] of Object.entries(DISCO_STYLES)) {
+    assert.equal(S.tab, 'disco');
+    const ids = new Set(S.themes.map((t) => t.id));
+    for (let seed = 1; seed <= 6; seed++) {
+      const c = new SynthComposer({ seed, style: id });
+      assert.ok(ids.has(c.song.theme.id), `${id} seed ${seed}: ${c.song.theme.id}`);
+      // four on the floor: a kick on every beat of the theme
+      let b;
+      do b = c.nextBar(); while (b.info.section !== 'A2');
+      const kicks = new Set(b.events.filter((e) => e.i === 'kick').map((e) => e.b));
+      if (id !== 'boogie') for (const beat of [0, 1, 2, 3]) assert.ok(kicks.has(beat), `${id}: no kick on beat ${beat + 1}`);
+    }
+    for (const t of S.themes) {
+      assert.ok(lic.includes(t.name), `LICENSES.md lists ${t.name}`);
+      const bars = tune(t.melody);
+      assert.equal(bars.length, 8, t.id);
+      assert.equal(t.chords.trim().split(/\s+/).length, 8, t.id);
+      bars.forEach((x, i) => assert.ok(Math.max(0, ...x.map((n) => n.b + n.d)) <= 4 + 1e-6, `${t.id} bar ${i + 1} too long`));
+    }
+  }
+  // the string run: sixteenths rising to the bar line in the last bar of a phrase
+  const f = new SynthComposer({ seed: 1, style: 'fever', intensity: 1 });
+  const runs = song(f).filter((b) => b.info.section === 'A2').map((b) => b.events.filter((e) => e.i === 'vln' && e.d < 0.3 && e.b >= 2));
+  assert.ok(runs.some((r) => r.length === 8 && r.every((e, k) => k === 0 || e.m > r[k - 1].m)), 'no rising string run');
+  const p = DISCO_PIECES.starparty;
+  for (const sec of Object.values(p.sections)) sec.melody.forEach((x, i) => assert.ok(Math.max(0, ...x.map((n) => n.b + n.d)) <= 4 + 1e-6, `starparty bar ${i + 1} too long`));
+  const a = new SynthComposer({ piece: 'starparty', loop: false });
+  const b = new SynthComposer({ piece: 'starparty', loop: false, seed: 9 });
+  const lead = (c) => song(c).flatMap((x) => x.events.filter((e) => e.i === 'vln' && x.info.section === 'A').map((e) => e.m));
+  assert.deepEqual(lead(a), lead(b));
 });
